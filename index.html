@@ -1,1 +1,368 @@
 <h1>MaxwellShield Web</h1>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MaxGuard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: hero en dos columnas (texto + Maxwell sobre un bloque lila), luego secciones de bloques con borde duro y sombra desplazada, estilo Minecraft. */
+  :root {
+    --bg: #14101f;
+    --surface: #1e1830;
+    --surface-2: #281f42;
+    --fg: #f0ebff;
+    --muted: #aca2cb;
+    --line: #3a2f5a;
+    --shadow: #0b0814;
+    --accent: #7c4dff;
+    --accent-dark: #4b24b8;
+    --on-accent: #ffffff;
+    --stage: #d9cff6;
+    --ok: #2ea043;
+    --warn: #f5be14;
+    --bad: #cd2d2d;
+    --font-display: "Pixelify Sans", "Courier New", monospace;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f5f1ff; --surface: #ffffff; --surface-2: #ece6ff; --fg: #1c1433; --muted: #5d5380;
+      --line: #cfc3f0; --shadow: #cfc3f0; --accent: #6a3de8; --accent-dark: #3f1ca8;
+      --stage: #d9cff6; color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f1ff; --surface: #ffffff; --surface-2: #ece6ff; --fg: #1c1433; --muted: #5d5380;
+    --line: #cfc3f0; --shadow: #cfc3f0; --accent: #6a3de8; --accent-dark: #3f1ca8;
+    --stage: #d9cff6; color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 var(--font-body);
+    padding-block: 0 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 20px; }
+  .brand { font-family: var(--font-display); font-weight: 700; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+  .brand i { width: 16px; height: 16px; background: var(--accent); box-shadow: 3px 3px 0 var(--accent-dark); display: inline-block; }
+  .tag { font-size: 13px; color: var(--muted); }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; padding-block: 28px 56px; }
+  .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  h1 { font-size: clamp(48px, 9vw, 84px); }
+  .lead { font-size: 19px; color: var(--fg); max-width: 34em; margin-top: 18px; }
+  .lead span { color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+  .btn {
+    font: 600 16px var(--font-body); color: var(--on-accent); background: var(--accent);
+    border: 0; padding: 14px 22px; cursor: pointer; text-decoration: none; display: inline-block;
+    box-shadow: inset 0 -5px 0 var(--accent-dark), 4px 4px 0 var(--shadow);
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: inset 0 -3px 0 var(--accent-dark), 2px 2px 0 var(--shadow); }
+  .btn.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 2px var(--line), 4px 4px 0 var(--shadow); }
+  :focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }
+  .meta { margin-top: 14px; font-size: 14px; color: var(--muted); }
+  .nota { margin-top: 16px; padding: 12px 14px; background: var(--surface-2); border: 2px solid var(--line); font-size: 14px; max-width: 34em; }
+
+  .stage { background: var(--stage); border: 2px solid var(--line); box-shadow: 8px 8px 0 var(--shadow); padding: 28px 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
+  #gato { width: 100%; max-width: 300px; height: auto; image-rendering: pixelated; display: block; }
+  .burbuja { background: #fff; color: #1c1433; border: 2px solid #1c1433; padding: 8px 14px; font-size: 14px; font-weight: 500; text-align: center; min-height: 42px; width: 100%; max-width: 300px; }
+
+  /* Secciones */
+  section { padding-block: 40px; }
+  h2 { font-size: clamp(28px, 4.5vw, 40px); margin-bottom: 8px; }
+  .sub { color: var(--muted); max-width: 40em; margin-bottom: 28px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .card { background: var(--surface); border: 2px solid var(--line); box-shadow: 4px 4px 0 var(--shadow); padding: 20px; min-width: 0; }
+  .card h3 { font-size: 21px; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 15px; }
+
+  /* Veredictos */
+  .veredictos { display: flex; flex-wrap: wrap; gap: 14px; }
+  .chip { font: 600 15px var(--font-body); border: 0; padding: 12px 20px; cursor: pointer; box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 4px 4px 0 var(--shadow); }
+  .chip[data-ojos="verde"] { background: var(--ok); color: #fff; }
+  .chip[data-ojos="amarillo"] { background: var(--warn); color: #3c2800; }
+  .chip[data-ojos="rojo"] { background: var(--bad); color: #fff; }
+  .chip[aria-pressed="true"] { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .chip:active { transform: translate(2px, 2px); }
+  .hint { margin-top: 14px; color: var(--muted); font-size: 14px; }
+
+  /* Pasos */
+  ol.pasos { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; counter-reset: paso; }
+  ol.pasos li { counter-increment: paso; display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: start; }
+  ol.pasos li::before { content: counter(paso); font: 700 26px var(--font-display); width: 52px; height: 52px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: inset 0 -4px 0 var(--accent-dark), 3px 3px 0 var(--shadow); }
+  ol.pasos h3 { font-size: 20px; margin-bottom: 4px; }
+  ol.pasos p { color: var(--muted); font-size: 15px; max-width: 46em; }
+  ol.pasos b { color: var(--fg); font-weight: 600; }
+
+  /* Datos */
+  dl { margin: 0; display: grid; gap: 0; }
+  dl div { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 16px; padding-block: 14px; border-top: 2px solid var(--line); }
+  dl div:last-child { border-bottom: 2px solid var(--line); }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--muted); font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+  code { font: 13px Consolas, "Courier New", monospace; background: var(--surface-2); padding: 2px 6px; }
+
+  footer { border-top: 2px solid var(--line); padding-top: 22px; color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 32px; }
+    dl div { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><i></i> MaxGuard</div>
+    <div class="tag">Protegido por MaxwellShield</div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Antivirus educativo para Windows</p>
+        <h1>MaxGuard</h1>
+        <p class="lead">Un gato guardián que olfatea tus archivos, vigila tus descargas y te cuenta qué encontró. <span>Protegido por MaxwellShield.</span></p>
+        <div class="actions">
+          <a class="btn" id="descargar" href="#" role="button">Descargar para Windows</a>
+          <button class="btn ghost" id="ver-pasos" type="button">Cómo se instala</button>
+        </div>
+        <p class="meta">Gratis · Windows 10 y 11 (64 bits) · Versión 0.1</p>
+        <p class="nota" id="aviso-sin-archivo" hidden>Todavía no hay un instalador publicado en esta página. Vuelve pronto.</p>
+      </div>
+
+      <div class="stage">
+        <canvas id="gato" width="280" height="200" aria-label="Maxwell, el gato negro de pixeles, mirando tu cursor"></canvas>
+        <p class="burbuja" id="burbuja" aria-live="polite">Miau, soy Maxwell.</p>
+      </div>
+    </div>
+
+    <section id="funciones">
+      <h2>Qué hace Maxwell</h2>
+      <p class="sub">Todo se ve en una sola ventana, con listas claras y un gato que se enoja cuando encuentra algo.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Escaneo de carpetas</h3>
+          <p>Elige una carpeta y Maxwell revisa cada archivo: nombres engañosos como <code>foto.jpg.exe</code>, ejecutables disfrazados, archivos empaquetados y rastros típicos de malware.</p>
+        </article>
+        <article class="card">
+          <h3>Vigila tus descargas</h3>
+          <p>Cada 5 segundos mira tu carpeta de Descargas y te avisa con una notificación cuando llega algo raro. Trabaja en segundo plano sin frenar el PC.</p>
+        </article>
+        <article class="card">
+          <h3>Investiga en segundo plano</h3>
+          <p>Si algo es sospechoso, lo sigue de cerca: busca el archivo, junta datos (origen, firma digital, tipo real) y entrega un veredicto con su informe.</p>
+        </article>
+        <article class="card">
+          <h3>Cuarentena</h3>
+          <p>Con clic derecho sobre un archivo de la lista, MaxGuard lo mueve a una carpeta aislada, de solo lectura, con una nota de dónde venía.</p>
+        </article>
+        <article class="card">
+          <h3>Revisión del sistema</h3>
+          <p>Mira el archivo <code>hosts</code>, el proxy, los programas que arrancan con Windows, procesos que corren desde Temp o Descargas y el espacio libre en disco.</p>
+        </article>
+        <article class="card">
+          <h3>Segunda opinión</h3>
+          <p>Opcional. Con tu clave gratuita de VirusTotal, MaxGuard consulta solo la huella (hash) del archivo. El archivo nunca sale de tu PC.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="veredictos">
+      <h2>Tres veredictos, tres colores</h2>
+      <p class="sub">Cada archivo investigado termina en uno de estos. Prueba los botones y mira los ojos de Maxwell.</p>
+      <div class="veredictos">
+        <button class="chip" type="button" data-ojos="verde" aria-pressed="false">Seguro</button>
+        <button class="chip" type="button" data-ojos="amarillo" aria-pressed="false">Dudoso</button>
+        <button class="chip" type="button" data-ojos="rojo" aria-pressed="false">Inseguro</button>
+      </div>
+      <p class="hint">Seguro: sin señales de peligro. Dudoso: hay señales raras, mejor no abrirlo. Inseguro: parece peligroso.</p>
+    </section>
+
+    <section id="instalar">
+      <h2>Cómo se instala</h2>
+      <p class="sub">Son cuatro pasos y no necesitas permisos de administrador.</p>
+      <ol class="pasos">
+        <li>
+          <div>
+            <h3>Descarga MaxGuard</h3>
+            <p>Usa el botón <b>Descargar para Windows</b>. Se baja un solo archivo, <code>MaxGuard.exe</code>. Guárdalo en una carpeta que no vayas a borrar. Tu navegador puede avisar que «no se descarga habitualmente»: es porque el archivo es nuevo y poco conocido.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Ábrelo</h3>
+            <p>Windows puede mostrar <b>«Windows protegió su PC»</b>, porque MaxGuard todavía no tiene firma digital de editor. Elige <b>Más información</b> y luego <b>Ejecutar de todos modos</b>, solo si lo descargaste desde esta página.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Conoce a Maxwell</h3>
+            <p>Verás la ventana y un icono junto al reloj. Si cierras la ventana, Maxwell sigue vigilando. Para salir del todo, usa <b>Salir</b> en el menú de ese icono.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Activa la segunda opinión (opcional)</h3>
+            <p>Clic derecho en el icono, <b>Configurar VirusTotal…</b>, y pega tu clave gratuita. Sin clave, MaxGuard funciona igual con su propio análisis.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="antes">
+      <h2>Antes de instalar</h2>
+      <p class="sub">Esto es lo que debes saber, sin letra chica.</p>
+      <dl>
+        <div><dt>Es un proyecto educativo</dt><dd>Lo hizo una sola persona para aprender. No reemplaza a un antivirus completo: mantén Microsoft Defender activo.</dd></div>
+        <div><dt>Cómo detecta</dt><dd>Usa heurísticas (nombres engañosos, tipo real del archivo, firma, entropía, rastros de texto) y no una gran base de firmas. Puede marcar como dudoso un archivo que es bueno.</dd></div>
+        <div><dt>Qué sale de tu PC</dt><dd>Nada, salvo el hash de un archivo sospechoso si activas VirusTotal. Tus archivos no se suben a ningún lado.</dd></div>
+        <div><dt>Qué guarda en tu PC</dt><dd>Tus ajustes en <code>HKCU\Software\MaxGuard</code>, la cuarentena en <code>%LocalAppData%\MaxGuard\Cuarentena</code> y un registro de errores en <code>%LocalAppData%\MaxGuard\errores.log</code>.</dd></div>
+        <div><dt>Cómo desinstalar</dt><dd>Sal desde el icono junto al reloj, borra la carpeta de MaxGuard y, si quieres, la carpeta de datos de arriba.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <span>MaxGuard · Protegido por MaxwellShield</span>
+    <span>Hecho por MaxwellAnimation</span>
+  </footer>
+</div>
+
+<script>
+  // Cuando subas el instalador (por ejemplo a GitHub Releases), pega aquí el enlace de descarga.
+  const URL_DESCARGA = "https://github.com/MaxwellAnimation/MaxwellShield/releases/latest/download/MaxGuard.exe";
+
+  // ---------- Botón de descarga ----------
+  const botonDescarga = document.getElementById("descargar");
+  const avisoSinArchivo = document.getElementById("aviso-sin-archivo");
+  if (URL_DESCARGA) {
+    botonDescarga.href = URL_DESCARGA; // descarga directa: el visitante se queda en esta página
+  } else {
+    botonDescarga.addEventListener("click", (e) => {
+      e.preventDefault();
+      avisoSinArchivo.hidden = false;
+    });
+  }
+  document.getElementById("ver-pasos").addEventListener("click", () => {
+    document.getElementById("instalar").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // ---------- Maxwell ----------
+  const DIBUJO = [
+    "..N........N..",
+    "..NN......NN..",
+    "..NRN....NRN..",
+    "..NNNNNNNNNN..",
+    ".NNNNNNNNNNNN.",
+    ".NNNNNNNNNNNN.",
+    ".NNNNNNNNNNNN.",
+    ".NNNNNRRNNNNN.",
+    ".NNNNBBBBNNNN.",
+    "..NNNBBBBNNN.."
+  ];
+  const OJOS = {
+    gris:     ["#a9a9a9", "#696969"],
+    verde:    ["#4ade80", "#166534"],
+    amarillo: ["#facc15", "#854d0e"],
+    rojo:     ["#ef4444", "#7f1d1d"]
+  };
+  const FRASES = {
+    gris: "Miau, soy Maxwell.",
+    verde: "Huele bien. Este archivo es seguro.",
+    amarillo: "Mmm, esto huele raro. Mejor no lo abras.",
+    rojo: "¡Grrr! Esto es peligroso."
+  };
+
+  const lienzo = document.getElementById("gato");
+  const ctx = lienzo.getContext("2d");
+  const burbuja = document.getElementById("burbuja");
+  const P = 20;
+  let ojos = "gris";
+  let cerrados = false;
+  let mirada = "derecha"; // igual que en el programa: centro, arriba, abajo, izquierda, derecha
+
+  function cuadro(color, col, fila) {
+    ctx.fillStyle = color;
+    ctx.fillRect(col * P, fila * P, P, P);
+  }
+
+  function dibujar() {
+    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+    DIBUJO.forEach((linea, fila) => {
+      [...linea].forEach((c, col) => {
+        if (c === ".") return;
+        cuadro(c === "B" ? "#ffffff" : c === "R" ? "#ff69b4" : "#000000", col, fila);
+      });
+    });
+
+    const [iris, pupila] = OJOS[ojos];
+    const moverX = mirada === "izquierda" ? -1 : mirada === "derecha" ? 1 : 0;
+    const moverY = mirada === "arriba" ? -1 : mirada === "abajo" ? 1 : 0;
+    [3, 9].forEach((ox) => {
+      for (let x = 0; x < 2; x++) {
+        for (let y = 0; y < 2; y++) {
+          if (cerrados && y === 0) continue;
+          const oscuro =
+            mirada === "abajo" ? y === 1 :
+            mirada === "arriba" ? y === 0 :
+            mirada === "izquierda" ? x === 0 :
+            mirada === "derecha" ? x === 1 :
+            (ox === 3 ? x === 1 : x === 0);
+          cuadro(oscuro ? pupila : iris, ox + x + moverX, 5 + y + moverY);
+        }
+      }
+    });
+  }
+
+  window.addEventListener("mousemove", (e) => {
+    const r = lienzo.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    const zona = (r.width / 14) * 3;
+    let nueva;
+    if (Math.abs(dx) < zona && Math.abs(dy) < zona) nueva = "centro";
+    else if (Math.abs(dy) > Math.abs(dx)) nueva = dy > 0 ? "abajo" : "arriba";
+    else nueva = dx > 0 ? "derecha" : "izquierda";
+    if (nueva !== mirada) {
+      mirada = nueva;
+      dibujar();
+    }
+  });
+
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const quedaPrendido = chip.getAttribute("aria-pressed") === "true";
+      document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+      ojos = quedaPrendido ? "gris" : chip.dataset.ojos;
+      if (!quedaPrendido) chip.setAttribute("aria-pressed", "true");
+      burbuja.textContent = FRASES[ojos];
+      dibujar();
+    });
+  });
+
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => {
+      cerrados = true;
+      dibujar();
+      setTimeout(() => { cerrados = false; dibujar(); }, 160);
+    }, 3800);
+  }
+
+  dibujar();
+</script>
+
+</body></html>
